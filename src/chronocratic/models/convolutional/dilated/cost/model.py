@@ -243,12 +243,12 @@ class CoST(pl.LightningModule, DecompositionEncodingMixin):
     @torch.no_grad()
     def _dequeue_and_enqueue(self, keys: torch.Tensor) -> None:
         batch_size = keys.shape[0]
-
-        if self.queue_size % batch_size != 0:
-            msg = f"queue_size ({self.queue_size}) must be divisible by batch_size ({batch_size})"
-            raise ValueError(msg)
-
         ptr = int(self.queue_insert_index.item())
+        if batch_size > self.queue_size:
+            # More keys than slots: this write would overwrite its own oldest keys; keep the newest.
+            ptr = (ptr + batch_size - self.queue_size) % self.queue_size
+            keys = keys[-self.queue_size :]
+            batch_size = self.queue_size
 
         # replace keys at ptr (dequeue and enqueue)
         if ptr + batch_size <= self.queue_size:
