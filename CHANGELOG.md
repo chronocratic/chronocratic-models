@@ -11,6 +11,13 @@ for instructions on adding changelog fragments.
 
 <!-- towncrier release notes start -->
 
+## v0.1.0rc3 (2026-12-15)
+
+### Fixed
+
+- Fixed CoST training failing with `ValueError: queue_size (256) must be divisible by batch_size (N)` whenever the rows per step, after the per-batch section split, did not divide `queue_size`. This was a regression from the section split in v0.1.0rc2 that made every forecasting run with the defaults fail. The key queue now accepts any row count through its wrap-around write, and when a step has more rows than `queue_size` only the newest `queue_size` keys are enqueued. ([#124](https://github.com/chronocratic/chronocratic-models/issues/124))
+
+
 ## v0.1.0rc2 (2026-11-20)
 
 ### Added
