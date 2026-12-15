@@ -181,6 +181,16 @@ def test_cost_single_series_becomes_sections(monkeypatch: pytest.MonkeyPatch) ->
     assert any(value != 0.0 for _, value in calls)
 
 
+def test_cost_sections_not_dividing_queue_size() -> None:
+    # Forecasting case: one series, 3 sections per step against queue_size=8.
+    model = _cost(16)
+    steps = 4
+    for _ in range(steps):
+        loss = _drive(model, _random(batch=1, length=48))
+        assert torch.isfinite(loss)
+    assert int(model.queue_insert_index.item()) == (3 * steps) % 8
+
+
 def test_autotcl_single_series_becomes_sections() -> None:
     model = _autotcl(16)
     sizes: list[int] = []
